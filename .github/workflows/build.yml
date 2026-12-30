@@ -1,0 +1,141 @@
+name: Build
+
+on:
+  push:
+    branches: ['universal']
+    tags: ['v*']
+  pull_request:
+    branches: ['universal']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a signed release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build universal Launcher3 APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/release.keystore"
+            cat > "$GITHUB_WORKSPACE/keystore.properties" <<PROPS
+          storeFile=$GITHUB_WORKSPACE/release.keystore
+          storePassword=${KEYSTORE_PASS:?ANDROID_KEYSTORE_PASS is required with ANDROID_KEYSTORE_B64}
+          keyAlias=opensung
+          keyPassword=${KEYSTORE_PASS}
+          PROPS
+            echo "using the repository signing key"
+          else
+            echo "::warning::no ANDROID_KEYSTORE_B64 secret - release APK uses debug signing"
+          fi
+
+      - name: Install Android platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
+      - name: Build release APK
+        run: ./gradlew --no-daemon --max-workers=2 :app:assembleRelease
+
+      - name: Prepare named APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk launcher3-universal-1.0.0.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher3-universal-apk
+          path: launcher3-universal-1.0.0.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_B64 secret is required for a signed release"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/release.keystore"
+          cat > "$GITHUB_WORKSPACE/keystore.properties" <<PROPS
+          storeFile=$GITHUB_WORKSPACE/release.keystore
+          storePassword=${KEYSTORE_PASS:?ANDROID_KEYSTORE_PASS is required with ANDROID_KEYSTORE_B64}
+          keyAlias=opensung
+          keyPassword=${KEYSTORE_PASS}
+          PROPS
+
+      - name: Install Android platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
+      - name: Build signed release APK
+        run: ./gradlew --no-daemon --max-workers=2 :app:assembleRelease
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(grep -m1 "versionName" app/build.gradle | sed -E "s/.*'([^']+)'.*/\1/")
+          TAG="${GITHUB_REF_NAME}"
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v${VERSION}" ;;
+          esac
+          SRC=app/build/outputs/apk/release/app-release.apk
+          APK="launcher3-universal-${VERSION}.apk"
+          cp "$SRC" "$APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "Launcher3 Universal ${TAG}" --generate-notes
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher3-universal-apk-final
+          path: launcher3-universal-*.apk
+          if-no-files-found: error
+          retention-days: 30

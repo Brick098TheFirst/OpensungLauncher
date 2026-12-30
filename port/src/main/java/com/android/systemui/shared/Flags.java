@@ -5,6 +5,6 @@ public final class Flags {
     private Flags() { }
     public static boolean enableLauncherIconShapes() { return true; }
     public static boolean extendibleThemeManager() { return false; }
-    public static boolean newCustomizationPickerUi() { return false; }
+    public static boolean newCustomizationPickerUi() { return true; }
     public static boolean oneGridSpecs() { return false; }
 }

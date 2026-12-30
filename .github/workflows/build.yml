@@ -62,12 +62,15 @@ jobs:
 
       - name: Prepare named APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk launcher3-universal-1.1.0.apk
+          VERSION=$(grep -m1 "versionName" app/build.gradle | sed -E "s/.*'([^']+)'.*/\1/")
+          APK="launcher3-universal-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
           name: launcher3-universal-apk
-          path: launcher3-universal-1.1.0.apk
+          path: ${{ env.APK }}
           if-no-files-found: error
           retention-days: 30
 
@@ -130,7 +133,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" "$APK" --title "Launcher3 Universal ${TAG}" --generate-notes
+            gh release create "$TAG" "$APK" --title "Opensung Launcher ${TAG} (LineageOS Launcher3 Universal)" --generate-notes
           fi
 
       - uses: actions/upload-artifact@v4

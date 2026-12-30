@@ -251,6 +251,8 @@ import com.android.launcher3.util.Themes;
 import com.android.launcher3.util.Thunk;
 import com.android.launcher3.util.TouchController;
 import com.android.launcher3.util.TaskbarHider;
+import com.opensung.launcher.OpensungPrefs;
+import com.opensung.launcher.OpensungSetupActivity;
 import com.android.launcher3.util.TraceHelper;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.FloatingIconView;
@@ -516,6 +518,12 @@ public class Launcher extends StatefulActivity<LauncherState>
         }
 
         super.onCreate(savedInstanceState);
+        if (!OpensungPrefs.isSetupDone(this)) {
+            startActivity(new Intent(this, OpensungSetupActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            finish();
+            return;
+        }
         TaskbarHider.apply(this);
         setWallpaperDependentTheme(this);
 
@@ -1090,6 +1098,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     protected void onStop() {
         super.onStop();
+        if (mModel == null) return;
         if (mDeferOverlayCallbacks) {
             checkIfOverlayStillDeferred();
         } else {
@@ -1108,6 +1117,10 @@ public class Launcher extends StatefulActivity<LauncherState>
     protected void onStart() {
         TraceHelper.INSTANCE.beginSection(ON_START_EVT);
         super.onStart();
+        if (mModel == null) {
+            TraceHelper.INSTANCE.endSection();
+            return;
+        }
         if (!mDeferOverlayCallbacks) {
             mOverlayManager.onActivityStarted();
         }
@@ -1304,6 +1317,10 @@ public class Launcher extends StatefulActivity<LauncherState>
     protected void onResume() {
         TraceHelper.INSTANCE.beginSection(ON_RESUME_EVT);
         super.onResume();
+        if (mModel == null) {
+            TraceHelper.INSTANCE.endSection();
+            return;
+        }
         TaskbarHider.apply(this);
 
         if (mDeferOverlayCallbacks) {
@@ -1319,6 +1336,10 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     protected void onPause() {
         // Ensure that items added to Launcher are queued until Launcher returns
+        if (mModel == null) {
+            super.onPause();
+            return;
+        }
         ItemInstallQueue.INSTANCE.get(this).pauseModelPush(FLAG_ACTIVITY_PAUSED);
 
         super.onPause();
@@ -1627,6 +1648,10 @@ public class Launcher extends StatefulActivity<LauncherState>
         }
         TraceHelper.INSTANCE.beginSection(ON_NEW_INTENT_EVT);
         super.onNewIntent(intent);
+        if (mModel == null) {
+            TraceHelper.INSTANCE.endSection();
+            return;
+        }
 
         boolean alreadyOnHome = hasWindowFocus() && ((intent.getFlags() &
                 Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT)
@@ -1752,6 +1777,10 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
+        if (mModel == null) {
+            super.onSaveInstanceState(outState);
+            return;
+        }
         outState.putIntArray(RUNTIME_STATE_CURRENT_SCREEN_IDS,
                 mWorkspace.getCurrentPageScreenIds().getArray().toArray());
         outState.putInt(RUNTIME_STATE, mStateManager.getState().ordinal);
@@ -1786,6 +1815,12 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Override
     public void onDestroy() {
+        if (mModel == null) {
+            // Universal port: Launcher redirected to OpensungSetupActivity before
+            // initializing its model/widgets; nothing to tear down.
+            super.onDestroy();
+            return;
+        }
         super.onDestroy();
         ACTIVITY_TRACKER.onContextDestroyed(this);
 

@@ -44,6 +44,26 @@ object ShapesProvider {
     @VisibleForTesting const val SEVEN_SIDED_COOKIE_KEY = "seven_sided_cookie"
     @VisibleForTesting const val ARCH_KEY = "arch"
 
+    // Opensung universal port: additional selectable icon shapes.
+    private const val OPENSUNG_SQUIRCLE_PATH = "M50,0 C12,0 0,12 0,50 C0,88 12,100 50,100 C88,100 100,88 100,50 C100,12 88,0 50,0 Z"
+    private const val OPENSUNG_ROUNDED_PATH = "M25,0 L75,0 A25,25 0 0 1 100,25 L100,75 A25,25 0 0 1 75,100 L25,100 A25,25 0 0 1 0,75 L0,25 A25,25 0 0 1 25,0 Z"
+    private const val OPENSUNG_TEARDROP_PATH = "M50,0 A50,50 0 0 1 100,50 L100,85 A15,15 0 0 1 85,100 L50,100 A50,50 0 0 1 50,0 Z"
+    private const val OPENSUNG_HEXAGON_PATH = "M25,3 L75,3 L100,50 L75,97 L25,97 L0,50 Z"
+    private const val OPENSUNG_OCTAGON_PATH = "M29,0 L71,0 L100,29 L100,71 L71,100 L29,100 L0,71 L0,29 Z"
+    private const val OPENSUNG_DIAMOND_PATH = "M50,0 L100,50 L50,100 L0,50 Z"
+    private const val OPENSUNG_LEAF_PATH = "M0,50 C0,20 20,0 50,0 L100,0 L100,50 C100,80 80,100 50,100 C20,100 0,80 0,50 Z"
+    private const val OPENSUNG_SHIELD_PATH = "M50,0 L100,16 L100,55 C100,78 78,94 50,100 C22,94 0,78 0,55 L0,16 Z"
+    private const val OPENSUNG_STAR_PATH = "M50,0 L61.5,34.5 L97.6,34.5 L68.5,55.5 L79.4,90 L50,69 L20.6,90 L31.5,55.5 L2.4,34.5 L38.5,34.5 Z"
+    private const val OPENSUNG_SQUIRCLE_KEY = "squircle"
+    private const val OPENSUNG_ROUNDED_KEY = "rounded_square"
+    private const val OPENSUNG_TEARDROP_KEY = "teardrop"
+    private const val OPENSUNG_HEXAGON_KEY = "hexagon"
+    private const val OPENSUNG_OCTAGON_KEY = "octagon"
+    private const val OPENSUNG_DIAMOND_KEY = "diamond"
+    private const val OPENSUNG_LEAF_KEY = "leaf"
+    private const val OPENSUNG_SHIELD_KEY = "shield"
+    private const val OPENSUNG_STAR_KEY = "star"
+
     val iconShapes =
         if (Flags.newCustomizationPickerUi() && LauncherFlags.enableLauncherIconShapes()) {
             arrayOf(
@@ -78,6 +98,61 @@ object ShapesProvider {
                     title = "arch",
                     pathString = ARCH_PATH,
                     folderPathString = FOLDER_ARCH_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_SQUIRCLE_KEY,
+                    title = "squircle",
+                    pathString = OPENSUNG_SQUIRCLE_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_ROUNDED_KEY,
+                    title = "rounded square",
+                    pathString = OPENSUNG_ROUNDED_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_TEARDROP_KEY,
+                    title = "teardrop",
+                    pathString = OPENSUNG_TEARDROP_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_HEXAGON_KEY,
+                    title = "hexagon",
+                    pathString = OPENSUNG_HEXAGON_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_OCTAGON_KEY,
+                    title = "octagon",
+                    pathString = OPENSUNG_OCTAGON_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_DIAMOND_KEY,
+                    title = "diamond",
+                    pathString = OPENSUNG_DIAMOND_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_LEAF_KEY,
+                    title = "leaf",
+                    pathString = OPENSUNG_LEAF_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_SHIELD_KEY,
+                    title = "shield",
+                    pathString = OPENSUNG_SHIELD_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                ),
+                IconShapeModel(
+                    key = OPENSUNG_STAR_KEY,
+                    title = "star",
+                    pathString = OPENSUNG_STAR_PATH,
+                    folderPathString = FOLDER_SQUARE_PATH,
+                    iconScale = 72f / 84f,
                 ),
             )
         } else {

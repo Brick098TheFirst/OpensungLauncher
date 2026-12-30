@@ -63,7 +63,7 @@ public final class Flags {
     public static boolean msdlFeedback() { return false; }
     public static boolean multilineSearchBar() { return false; }
     public static boolean navigateToChildPreference() { return false; }
-    public static boolean newCustomizationPickerUi() { return false; }
+    public static boolean newCustomizationPickerUi() { return true; }
     public static boolean oneGridRotationHandling() { return false; }
     public static boolean oneGridSpecs() { return false; }
     public static boolean privateSpaceAddFloatingMaskView() { return false; }

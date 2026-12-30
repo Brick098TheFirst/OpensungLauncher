@@ -75,7 +75,14 @@
         android:persistent="false">
 
         <intent android:action="android.settings.ACTION_CONTENT_SUGGESTIONS_SETTINGS" />
-    </androidx.preference.PreferenceScreen>
+        <Preference
+        android:key="pref_opensung_settings"
+        android:title="Opensung Launcher"
+        android:summary="Setup wizard, icon packs, icon shapes, grid, themed icons, taskbar" >
+        <intent android:action="com.opensung.launcher.action.OPEN_SETTINGS" />
+    </Preference>
+
+</androidx.preference.PreferenceScreen>
 
     <SwitchPreferenceCompat
         android:key="pref_drawer_open_keyboard"
@@ -102,5 +109,12 @@
         android:title="@string/drawer_show_labels"
         android:defaultValue="true"
         android:persistent="true" />
+
+    <Preference
+        android:key="pref_opensung_settings"
+        android:title="Opensung Launcher"
+        android:summary="Setup wizard, icon packs, icon shapes, grid, themed icons, taskbar" >
+        <intent android:action="com.opensung.launcher.action.OPEN_SETTINGS" />
+    </Preference>
 
 </androidx.preference.PreferenceScreen>

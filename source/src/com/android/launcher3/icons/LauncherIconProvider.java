@@ -17,6 +17,7 @@ package com.android.launcher3.icons;
 
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.ComponentInfo;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
 import android.graphics.drawable.AdaptiveIconDrawable;
@@ -35,6 +36,7 @@ import com.android.launcher3.dagger.LauncherAppSingleton;
 import com.android.launcher3.graphics.ShapeDelegate;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.util.ApiWrapper;
+import com.opensung.launcher.OpensungIconPack;
 
 import org.xmlpull.v1.XmlPullParser;
 
@@ -60,6 +62,7 @@ public class LauncherIconProvider extends IconProvider {
 
     private final ApiWrapper mApiWrapper;
     private final ThemeManager mThemeManager;
+    private final Context mContext;
 
     @Inject
     public LauncherIconProvider(
@@ -67,6 +70,7 @@ public class LauncherIconProvider extends IconProvider {
             ThemeManager themeManager,
             ApiWrapper apiWrapper) {
         super(context);
+        mContext = context;
         mThemeManager = themeManager;
         mApiWrapper = apiWrapper;
         setIconThemeSupported(mThemeManager.isMonoThemeEnabled());
@@ -89,6 +93,9 @@ public class LauncherIconProvider extends IconProvider {
     public void updateSystemState() {
         super.updateSystemState();
         mSystemState += "," + mThemeManager.getIconState().toUniqueId();
+        try {
+            mSystemState += ",pack=" + OpensungIconPack.selectedPack(mContext);
+        } catch (Throwable ignored) { }
     }
 
     @Override
@@ -98,7 +105,38 @@ public class LauncherIconProvider extends IconProvider {
 
     @Nullable
     @Override
+    public Drawable getIcon(ComponentInfo info, int iconDpi) {
+        try {
+            Drawable packIcon = OpensungIconPack.iconForComponent(
+                    mContext, info.packageName, info.name);
+            if (packIcon != null) {
+                return packIcon;
+            }
+        } catch (Throwable ignored) { }
+        return super.getIcon(info, iconDpi);
+    }
+
+    @Nullable
+    @Override
+    public Drawable getIcon(ApplicationInfo info, int iconDpi) {
+        try {
+            Drawable packIcon = OpensungIconPack.iconForApp(mContext, info);
+            if (packIcon != null) {
+                return packIcon;
+            }
+        } catch (Throwable ignored) { }
+        return super.getIcon(info, iconDpi);
+    }
+
+    @Nullable
+    @Override
     protected Drawable loadAppInfoIcon(ApplicationInfo info, Resources resources, int density) {
+        try {
+            Drawable packIcon = OpensungIconPack.iconForApp(mContext, info);
+            if (packIcon != null) {
+                return packIcon;
+            }
+        } catch (Throwable ignored) { }
         // Tries to load the round icon res, if the app defines it as an adaptive icon
         if (mThemeManager.getIconShape() instanceof ShapeDelegate.Circle) {
             int roundIconRes = mApiWrapper.getRoundIconRes(info);

@@ -130,5 +130,18 @@
             android:label="@string/trust_apps_manager_name"
             android:theme="@android:style/Theme.DeviceDefault.Settings"
             android:autoRemoveFromRecents="true" />
+        <activity
+            android:name="com.opensung.launcher.OpensungSetupActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpensungCompose" />
+        <activity
+            android:name="com.opensung.launcher.OpensungSettingsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.OpensungCompose">
+            <intent-filter>
+                <action android:name="com.opensung.launcher.action.OPEN_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

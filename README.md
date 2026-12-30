@@ -10,7 +10,7 @@ A **universal, normal-user-APK build of LineageOS Launcher3** for Android 12+
 - Target/compile SDK: 35 / 36
 - Variant: **non-Quickstep** (`src` + `src_no_quickstep` + `src_build_config` + `src_plugins` + `shared/src`)
 - Signed with the stable Opensung key
-- Release APK: `launcher3-universal-1.0.0.apk`
+- Release APK: `launcher3-universal-1.1.0.apk` (version 1.1.0)
 
 ## Why this port exists
 
@@ -92,12 +92,24 @@ Then choose **Launcher3** as the default Home app (Settings → Apps → Default
 apps → Home app, or the Home button chooser). No root, no system partition
 mount and no privileged permissions are required.
 
+## Hides the Android tablet taskbar by default
+
+The Launcher window hides the navigation-bar/taskbar inset on Home (transient
+bars can still be revealed with a bottom-edge swipe). In addition
+`TaskbarHider` writes the platform/LineageOS taskbar-off settings through root
+when the Opensung Manager module 7.1.0+ is installed (it pre-grants root policy
+to `com.opensung.launcher`), keeping the Android taskbar hidden across apps and
+reboots as well. On devices without root/module the launcher still works and
+uses the non-root Home-screen hide only — never showing a root prompt.
+
 ## Verified
 
-Smoke-tested on a clean **Android 12 (API 31) x86_64 emulator**:
-installed as a normal APK, set as the default HOME app, workspace + app icons
-loaded, app drawer opened via swipe up, and SettingsActivity launched — no
-crashes in logcat.
+Smoke-tested on clean **Android 12 (API 31) x86_64 emulators**:
+- phone AVD (320×640): installed as a normal APK, default HOME role, workspace
+  + app icons loaded, app drawer opened via swipe up, SettingsActivity launched
+  — no crashes in logcat.
+- tablet AVD (1280×800, 800dp smallest width): installed, default HOME role,
+  Launcher3 home rendered with dock icons and no Android taskbar visible.
 
 ## Limitations (inherent to universal user apps)
 

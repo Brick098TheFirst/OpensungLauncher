@@ -250,6 +250,7 @@ import com.android.launcher3.util.SystemUiController;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.util.Thunk;
 import com.android.launcher3.util.TouchController;
+import com.android.launcher3.util.TaskbarHider;
 import com.android.launcher3.util.TraceHelper;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.FloatingIconView;
@@ -515,6 +516,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         }
 
         super.onCreate(savedInstanceState);
+        TaskbarHider.apply(this);
         setWallpaperDependentTheme(this);
 
         LauncherAppState app = LauncherAppState.getInstance(this);
@@ -1302,6 +1304,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     protected void onResume() {
         TraceHelper.INSTANCE.beginSection(ON_RESUME_EVT);
         super.onResume();
+        TaskbarHider.apply(this);
 
         if (mDeferOverlayCallbacks) {
             scheduleDeferredCheck();

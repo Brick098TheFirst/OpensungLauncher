@@ -62,12 +62,12 @@ jobs:
 
       - name: Prepare named APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk launcher3-universal-1.0.0.apk
+          cp app/build/outputs/apk/release/app-release.apk launcher3-universal-1.1.0.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: launcher3-universal-apk
-          path: launcher3-universal-1.0.0.apk
+          path: launcher3-universal-1.1.0.apk
           if-no-files-found: error
           retention-days: 30
 

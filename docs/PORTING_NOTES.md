@@ -73,7 +73,16 @@ These are minimal and kept inside `source/`:
      `Trebuchet` to `Launcher3`.
    - Added `res/raw/open_source_license.txt` and license strings for the
      port's OpenSourceLicenseActivity.
-6. **Manifest** (`port/AndroidManifest.xml`): standard HOME/DEFAULT/MONKEY
+6. **Taskbar hiding by default** (`port/src/main/java/com/android/launcher3/util/TaskbarHider.java`, called from `Launcher.onCreate/onResume`):
+   - Non-root: hide `WindowInsets.Type.navigationBars()` with
+     `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE` on the Launcher window.
+   - Root (only when `com.smileyface.opensung` Manager versionCode >= 71000 is
+     installed, so the module already granted policy): run a short root script
+     setting `secure/global taskbar_enabled=0`,
+     `secure/global taskbar_show_apps_in_app=0`, and Lineage
+     `content://lineagesettings/system enable_taskbar=0`. On other devices no
+     `su` is ever started, so there is no root prompt.
+7. **Manifest** (`port/AndroidManifest.xml`): standard HOME/DEFAULT/MONKEY
    activity, user-installable providers with `${applicationId}` authorities,
    notification listener, settings, TrustAppsActivity; no privileged
    permissions (`BIND_APPWIDGET` etc. not required for a normal launcher
